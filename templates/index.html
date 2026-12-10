@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}CampusQueue · Cafeteria line{% endblock %}
+{% block content %}
+<section class="hero text-center py-5">
+  <p class="text-primary fw-bold mb-2">Campus cafeteria</p>
+  <h1 class="display-5 fw-bold">Skip guessing, join the line</h1>
+  <p class="lead mx-auto mb-4">Choose a cafeteria service, get a ticket, and follow your place from your phone.</p>
+  <a class="btn btn-primary btn-lg" href="{{ url_for('join_form') }}">Join the queue</a>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+:root {
+  --campus-primary: #166534;
+  --campus-primary-hover: #14532d;
+}
+
+.bg-primary,
+.btn-primary {
+  background-color: var(--campus-primary) !important;
+  border-color: var(--campus-primary) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--campus-primary-hover) !important;
+  border-color: var(--campus-primary-hover) !important;
+}
+
+.hero {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.btn,
+.navbar-toggler,
+.form-control,
+.form-select {
+  min-height: 44px;
+}
+
+.invalid-feedback {
+  display: block;
+}
+
+.table-responsive {
+  max-width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .container {
+    padding-inline: 1rem;
+  }
+
+  #ticket-number {
+    font-size: 5rem;
+  }
+}
