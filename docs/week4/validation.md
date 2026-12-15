@@ -1,4 +1,4 @@
-# CampusQueue validation evidence
+# QueueBites validation evidence
 
 ## Browser and Flask checks
 

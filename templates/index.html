@@ -1,10 +1,33 @@
 {% extends "base.html" %}
-{% block title %}CampusQueue · Cafeteria line{% endblock %}
+{% block title %}QueueBites · Your campus line, made simpler{% endblock %}
 {% block content %}
-<section class="hero text-center py-5">
-  <p class="text-primary fw-bold mb-2">Campus cafeteria</p>
-  <h1 class="display-5 fw-bold">Skip guessing, join the line</h1>
-  <p class="lead mx-auto mb-4">Choose a cafeteria service, get a ticket, and follow your place from your phone.</p>
-  <a class="btn btn-primary btn-lg" href="{{ url_for('join_form') }}">Join the queue</a>
+<section class="hero-panel text-center py-5 px-3 px-md-5">
+  <span class="eyebrow">MADE FOR CAMPUS LIFE</span>
+  <h1 class="display-5 fw-bold mt-3">A little less waiting.<br><span class="text-accent">A lot more lunch break.</span></h1>
+  <p class="lead mx-auto my-4">Join a cafeteria line, get your ticket, then spend your break how you want. We’ll keep your place in line.</p>
+  <a class="btn btn-primary btn-lg px-4" href="{{ url_for('join_form') }}">Get a queue ticket</a>
+</section>
+<section class="row g-3 g-lg-4 mt-2" aria-label="How it works">
+  <div class="col-12 col-md-4">
+    <article class="feature-card h-100">
+      <span class="feature-number">01</span>
+      <h2 class="h5 mt-3">Pick a service</h2>
+      <p class="mb-0">Choose what you’re here for and tell us how you’d like your order.</p>
+    </article>
+  </div>
+  <div class="col-12 col-md-4">
+    <article class="feature-card h-100">
+      <span class="feature-number">02</span>
+      <h2 class="h5 mt-3">Keep your ticket</h2>
+      <p class="mb-0">See your number and position anytime, right from your phone.</p>
+    </article>
+  </div>
+  <div class="col-12 col-md-4">
+    <article class="feature-card h-100">
+      <span class="feature-number">03</span>
+      <h2 class="h5 mt-3">Enjoy your break</h2>
+      <p class="mb-0">We’ll save your spot while you get on with your day.</p>
+    </article>
+  </div>
 </section>
 {% endblock %}

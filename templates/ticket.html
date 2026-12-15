@@ -1,23 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Ticket #{{ ticket.id }} · CampusQueue{% endblock %}
+{% block title %}Ticket #{{ ticket.id }} · QueueBites{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-12 col-md-8 col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-body text-center p-4">
-        <p class="text-uppercase fw-bold text-body-secondary mb-1">Your ticket</p>
+    <div class="ticket-card">
+      <div class="text-center p-4 p-md-5">
+        <p class="eyebrow mb-2">YOUR QUEUE TICKET</p>
         <div id="ticket-number" class="display-1 fw-bold" aria-label="Ticket number {{ ticket.id }}">#{{ ticket.id }}</div>
-        <p class="h5">{{ service.name }}</p>
+        <p class="h5 mb-1">{{ service.name }}</p>
         <p class="mb-3">{{ ticket.pickup }}{% if ticket.dietary_note %} · {{ ticket.dietary_note }}{% endif %}</p>
         {% if ticket.priority %}<p><span class="badge text-bg-success">Priority lane</span></p>{% endif %}
-        <p class="small text-body-secondary">Joined {{ ticket.created_at|local }}</p>
+        <p class="small text-body-secondary mb-4">Joined {{ ticket.created_at|local }}</p>
         <div id="live-status" aria-live="polite">
           <span id="status-badge" class="badge text-bg-{% if ticket.status == 'waiting' %}warning{% elif ticket.status == 'called' %}primary{% elif ticket.status == 'served' %}success{% else %}secondary{% endif %}">
             {{ ticket.status|title }}
           </span>
           <p id="position" class="h4 mt-3 mb-0">
             {% if ticket.status == 'waiting' %}
-              {% if ahead == 0 %}You're next!{% elif ahead == 1 %}1 person ahead of you{% else %}{{ ahead }} people ahead of you{% endif %}
+              {% if position == 1 %}You're next!{% elif position %}{{ position - 1 }} people ahead of you{% else %}Your place is being updated.{% endif %}
             {% elif ticket.status == 'called' %}Please come to the pickup counter.
             {% elif ticket.status == 'served' %}Your order has been served.
             {% else %}This ticket is no longer in the queue.{% endif %}
@@ -51,8 +51,9 @@
         data.status === "served" ? "text-bg-success" : "text-bg-secondary"
       );
       if (data.status === "waiting") {
-        position.textContent = data.ahead === 0 ? "You're next!" :
-          data.ahead === 1 ? "1 person ahead of you" : data.ahead + " people ahead of you";
+        position.textContent = data.position === 1 ? "You're next!" :
+          data.position ? (data.position - 1) + " people ahead of you" :
+          "Your place is being updated.";
       } else if (data.status === "called") {
         position.textContent = "Please come to the pickup counter.";
       } else if (data.status === "served") {

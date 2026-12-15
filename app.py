@@ -4,10 +4,19 @@ from datetime import timedelta, timezone
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask_migrate import Migrate
-from sqlalchemy import and_, func, or_
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
+from api import api
 from models import Service, Ticket, User, db
+from queries import (
+    call_next as call_next_ticket,
+    daily_summary,
+    left_by_service_day,
+    queue_position,
+    services_today,
+    waiting_list,
+)
 
 load_dotenv()
 
@@ -18,8 +27,9 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
+app.register_blueprint(api)
 
-STAFF_ACTIONS = {"call": "called", "serve": "served", "no-show": "no-show"}
+STAFF_ACTIONS = {"serve": "served", "no-show": "no-show"}
 PH_TIME = timezone(timedelta(hours=8))
 
 
@@ -30,30 +40,6 @@ def all_services():
 def active_services():
     stmt = db.select(Service).filter_by(active=True).order_by(Service.name)
     return db.session.scalars(stmt).all()
-
-
-def people_ahead(ticket):
-    earlier = or_(
-        Ticket.created_at < ticket.created_at,
-        and_(Ticket.created_at == ticket.created_at, Ticket.id < ticket.id),
-    )
-    if ticket.priority:
-        priority_order = and_(Ticket.priority.is_(True), earlier)
-    else:
-        priority_order = or_(
-            Ticket.priority.is_(True),
-            and_(Ticket.priority.is_(False), earlier),
-        )
-    stmt = (
-        db.select(func.count())
-        .select_from(Ticket)
-        .where(
-            Ticket.service_id == ticket.service_id,
-            Ticket.status == "waiting",
-            priority_order,
-        )
-    )
-    return db.session.scalar(stmt) or 0
 
 
 @app.template_filter("local")
@@ -136,11 +122,13 @@ def join():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     ticket_record = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(ticket_record.id)
     return render_template(
         "ticket.html",
         ticket=ticket_record,
         service=ticket_record.service,
-        ahead=people_ahead(ticket_record),
+        position=position,
+        in_line=in_line,
     )
 
 
@@ -159,46 +147,46 @@ def leave_queue(ticket_id):
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     ticket_record = db.get_or_404(Ticket, ticket_id)
-    return {"status": ticket_record.status, "ahead": people_ahead(ticket_record)}
+    position, in_line = queue_position(ticket_record.id)
+    return {
+        "status": ticket_record.status,
+        "position": position,
+        "in_line": in_line,
+    }
 
 
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (
-        db.select(Ticket)
-        .where(Ticket.status.in_(("waiting", "called")))
-        .order_by(Ticket.priority.desc(), Ticket.created_at, Ticket.id)
-    )
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    queue = db.session.scalars(stmt).all()
-
-    waiting_stmt = (
-        db.select(Ticket)
-        .where(Ticket.status == "waiting")
-        .order_by(Ticket.priority.desc(), Ticket.created_at, Ticket.id)
-    )
-    if service_id:
-        waiting_stmt = waiting_stmt.where(Ticket.service_id == service_id)
-    next_ticket = db.session.scalar(waiting_stmt.limit(1))
-
-    counts = {
-        service.id: db.session.scalar(
-            db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.service_id == service.id, Ticket.status == "waiting")
-        )
-        for service in all_services()
-    }
+    queue = waiting_list(service_id)
+    services = all_services()
+    counts = {service.id: 0 for service in services}
+    for row in queue:
+        if row.status == "waiting":
+            counts[row.service_id] += 1
     return render_template(
         "staff.html",
         queue=queue,
-        services=all_services(),
+        services=services,
         counts=counts,
         selected=service_id,
-        next_ticket=next_ticket,
     )
+
+
+@app.post("/staff/call-next")
+def staff_call_next():
+    service_id = request.form.get("service_id", type=int)
+    service = db.session.get(Service, service_id) if service_id else None
+    if service is None or not service.active:
+        flash("Choose an active service to call the next ticket.", "warning")
+        return redirect(url_for("staff_dashboard"))
+
+    ticket_record = call_next_ticket(service.id)
+    if ticket_record is None:
+        flash(f"No one is waiting for {service.name}.", "info")
+    else:
+        flash(f"Ticket #{ticket_record.id} called for {service.name}.", "info")
+    return redirect(url_for("staff_dashboard", service_id=service.id))
 
 
 @app.post("/staff/tickets/<int:ticket_id>/<action>")
@@ -208,20 +196,26 @@ def staff_action(ticket_id, action):
         abort(404)
 
     ticket_record = db.get_or_404(Ticket, ticket_id)
-    if new_status == "called" and ticket_record.status != "waiting":
-        flash("Only a waiting ticket can be called.", "warning")
-    elif new_status in ("served", "no-show") and ticket_record.status != "called":
+    if ticket_record.status != "called":
         flash("Only a called ticket can be marked served or no-show.", "warning")
     else:
         ticket_record.status = new_status
-        if new_status == "called":
-            ticket_record.called_at = func.now()
         db.session.commit()
         flash(f"Ticket #{ticket_id} marked {new_status}.", "info")
     service_id = request.form.get("service_id", type=int)
     return redirect(
         url_for("staff_dashboard", service_id=service_id)
         if service_id else url_for("staff_dashboard")
+    )
+
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        left_by_service_day=left_by_service_day(),
     )
 
 
@@ -310,6 +304,8 @@ def service_delete(service_id):
 
 @app.errorhandler(404)
 def not_found(error):
+    if request.path.startswith("/api/v1/"):
+        return {"title": "Not Found", "status": 404}, 404
     return render_template("404.html"), 404
 
 

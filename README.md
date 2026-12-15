@@ -1,8 +1,8 @@
-# CampusQueue
+# QueueBites
 
-CampusQueue is a cafeteria queue app for students and counter staff. Students join breakfast, lunch, or coffee-and-snacks queues, follow their ticket, and leave while waiting. Staff can filter queues, call tickets, mark them served or no-show, and manage services. Priority tickets are served first.
+QueueBites is a student-built cafeteria queue app for the CCC181 campus setting. Students join breakfast, lunch, or coffee-and-snacks queues, follow their ticket, and leave while waiting. Staff can filter queues, call the next ticket, mark called tickets served or no-show, and review reports. Priority tickets are served first.
 
-The app's [requirements](docs/requirements.md) and Week 4 [schema](docs/week4/schema.md) describe what the database stores. The staff routes are intentionally open for this course milestone; staff authentication is deferred to Week 11.
+The app's [requirements](docs/requirements.md), Week 4 [schema](docs/week4/schema.md), and versioned [REST API](docs/api.md) describe what the app stores and exposes. Staff routes are intentionally open for this course milestone; staff authentication is deferred to Week 11.
 
 ## Run locally
 
@@ -25,4 +25,19 @@ Prerequisites: Python 3.11+ and Docker Desktop/Engine with Compose.
    flask --app app run --debug
    ```
 
-Open `http://127.0.0.1:5000`. Stop the database with `docker compose down`; the named volume preserves its data. **Do not use `docker compose down -v`** unless you intend to delete the database volume.
+Open `http://127.0.0.1:5000`. API routes are under `/api/v1`; see [docs/api.md](docs/api.md).
+
+## Run tests
+
+Tests require a separate, disposable PostgreSQL database. Do not point `TEST_DATABASE_URL` at your normal development or production database.
+
+```powershell
+docker compose exec -T db createdb -U campusqueue codebase_queue_test
+$env:TEST_DATABASE_URL = "postgresql+psycopg://campusqueue:<your-local-password>@localhost:5433/codebase_queue_test"
+$env:DATABASE_URL = $env:TEST_DATABASE_URL
+flask --app app db upgrade
+python -m unittest discover -s tests -v
+Remove-Item Env:TEST_DATABASE_URL, Env:DATABASE_URL
+```
+
+Stop the database with `docker compose down`; the named volume preserves its data. **Do not use `docker compose down -v`** unless you intend to delete the database volume.

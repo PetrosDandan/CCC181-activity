@@ -1,4 +1,4 @@
-# CampusQueue database schema
+# QueueBites database schema
 
 ## Requirements mapped to schema
 
@@ -27,7 +27,7 @@
 
 ## ERD
 
-![CampusQueue ERD](erd.svg)
+![QueueBites ERD](erd.svg)
 
 One user has many tickets. One service has many tickets. Each ticket belongs to exactly one user and one service.
 

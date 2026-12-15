@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img" aria-labelledby="title description">
-  <title id="title">CampusQueue entity-relationship diagram</title>
+  <title id="title">QueueBites entity-relationship diagram</title>
   <desc id="description">Users and services each have a one-to-many relationship with tickets. Tickets references both parent tables.</desc>
   <style>
-    text { font-family: Arial, sans-serif; fill: #172554; }
+    text { font-family: Arial, sans-serif; fill: #39262d; }
     .title { font-size: 25px; font-weight: 700; }
     .head { font-size: 19px; font-weight: 700; }
     .field { font-size: 15px; }
-    .box { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2; }
-    .edge { stroke: #334155; stroke-width: 2; fill: none; }
+    .box { fill: #f5e8ec; stroke: #70243a; stroke-width: 2; }
+    .edge { stroke: #4c1528; stroke-width: 2; fill: none; }
     .label { font-size: 14px; font-weight: 700; }
   </style>
-  <text x="500" y="38" text-anchor="middle" class="title">CampusQueue ERD</text>
+  <text x="500" y="38" text-anchor="middle" class="title">QueueBites ERD</text>
   <rect x="45" y="110" width="265" height="180" rx="8" class="box"/>
   <text x="177" y="142" text-anchor="middle" class="head">users</text>
   <line x1="45" y1="153" x2="310" y2="153" class="edge"/>

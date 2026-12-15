@@ -1,7 +1,17 @@
 from datetime import datetime
 
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, false, func, true
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    false,
+    func,
+    text,
+    true,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 db = SQLAlchemy()
@@ -42,6 +52,7 @@ class Ticket(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"),
+        index=True,
         nullable=False,
     )
     service_id: Mapped[int] = mapped_column(
@@ -86,4 +97,13 @@ class Ticket(db.Model):
             "pickup IN ('Takeaway', 'Eat here')",
             name="ck_tickets_pickup_valid",
         ),
+        Index(
+            "ix_tickets_waiting",
+            "service_id",
+            text("priority DESC"),
+            "created_at",
+            "id",
+            postgresql_where=text("status = 'waiting'"),
+        ),
+        Index("ix_tickets_created_at", "created_at"),
     )
