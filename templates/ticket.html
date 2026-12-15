@@ -1,14 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Ticket #{{ ticket.number }} · CampusQueue{% endblock %}
+{% block title %}Ticket #{{ ticket.id }} · CampusQueue{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-12 col-md-8 col-lg-6">
     <div class="card shadow-sm">
       <div class="card-body text-center p-4">
         <p class="text-uppercase fw-bold text-body-secondary mb-1">Your ticket</p>
-        <div id="ticket-number" class="display-1 fw-bold" aria-label="Ticket number {{ ticket.number }}">#{{ ticket.number }}</div>
+        <div id="ticket-number" class="display-1 fw-bold" aria-label="Ticket number {{ ticket.id }}">#{{ ticket.id }}</div>
         <p class="h5">{{ service.name }}</p>
         <p class="mb-3">{{ ticket.pickup }}{% if ticket.dietary_note %} · {{ ticket.dietary_note }}{% endif %}</p>
+        {% if ticket.priority %}<p><span class="badge text-bg-success">Priority lane</span></p>{% endif %}
+        <p class="small text-body-secondary">Joined {{ ticket.created_at|local }}</p>
         <div id="live-status" aria-live="polite">
           <span id="status-badge" class="badge text-bg-{% if ticket.status == 'waiting' %}warning{% elif ticket.status == 'called' %}primary{% elif ticket.status == 'served' %}success{% else %}secondary{% endif %}">
             {{ ticket.status|title }}
@@ -21,8 +23,8 @@
             {% else %}This ticket is no longer in the queue.{% endif %}
           </p>
         </div>
-        {% if ticket.status in ('waiting', 'called') %}
-        <form class="mt-4" method="post" action="{{ url_for('leave_queue', ticket_id=ticket.number) }}">
+        {% if ticket.status == 'waiting' %}
+        <form class="mt-4" method="post" action="{{ url_for('leave_queue', ticket_id=ticket.id) }}">
           <button type="submit" class="btn btn-outline-danger">Leave the queue</button>
         </form>
         {% endif %}
@@ -33,7 +35,7 @@
 {% endblock %}
 {% block scripts %}
 <script>
-  const statusUrl = {{ url_for("ticket_status", ticket_id=ticket.number)|tojson }};
+  const statusUrl = {{ url_for("ticket_status", ticket_id=ticket.id)|tojson }};
   async function refreshStatus() {
     try {
       const response = await fetch(statusUrl);
