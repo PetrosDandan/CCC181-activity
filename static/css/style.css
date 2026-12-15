@@ -1,23 +1,219 @@
 :root {
-  --campus-primary: #166534;
-  --campus-primary-hover: #14532d;
+  --queue-maroon: #70243a;
+  --queue-maroon-dark: #4c1528;
+  --queue-maroon-soft: #f5e8ec;
+  --queue-gold: #e7b64f;
+  --queue-ink: #39262d;
+  --queue-muted: #74636a;
+  --queue-paper: #fffdfa;
+  --queue-canvas: #faf5f6;
+  --bs-primary: var(--queue-maroon);
+  --bs-primary-rgb: 112, 36, 58;
 }
 
-.bg-primary,
+body {
+  color: var(--queue-ink);
+  background: var(--queue-canvas);
+}
+
+.site-nav {
+  background: var(--queue-maroon-dark);
+  box-shadow: 0 2px 12px rgb(76 21 40 / 15%);
+}
+
+.navbar-brand {
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid var(--queue-gold);
+  border-radius: 0.65rem;
+  color: var(--queue-gold);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+.nav-link {
+  border-radius: 0.5rem;
+}
+
+.nav-link.active,
+.nav-link:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.site-footer {
+  margin-top: 2.5rem;
+  color: var(--queue-muted);
+  background: #f1e7eb;
+}
+
+.hero-panel {
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #eadde1;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 90% 15%, rgb(241 189 75 / 25%), transparent 25%),
+    linear-gradient(135deg, #fffdfa, #f6eaee);
+  box-shadow: 0 1rem 2.5rem rgb(76 21 40 / 8%);
+}
+
+.hero-panel h1 {
+  color: var(--queue-maroon-dark);
+  line-height: 1.12;
+}
+
+.hero-panel .lead {
+  max-width: 39rem;
+}
+
+.eyebrow {
+  color: var(--queue-maroon);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.text-accent {
+  color: #a76b00;
+}
+
 .btn-primary {
-  background-color: var(--campus-primary) !important;
-  border-color: var(--campus-primary) !important;
+  --bs-btn-bg: var(--queue-maroon);
+  --bs-btn-border-color: var(--queue-maroon);
+  --bs-btn-hover-bg: var(--queue-maroon-dark);
+  --bs-btn-hover-border-color: var(--queue-maroon-dark);
+  --bs-btn-active-bg: var(--queue-maroon-dark);
+  --bs-btn-active-border-color: var(--queue-maroon-dark);
+  --bs-btn-focus-shadow-rgb: 112, 36, 58;
 }
 
-.btn-primary:hover,
-.btn-primary:focus {
-  background-color: var(--campus-primary-hover) !important;
-  border-color: var(--campus-primary-hover) !important;
+.btn-outline-primary {
+  --bs-btn-color: var(--queue-maroon);
+  --bs-btn-border-color: var(--queue-maroon);
+  --bs-btn-hover-bg: var(--queue-maroon);
+  --bs-btn-hover-border-color: var(--queue-maroon);
+  --bs-btn-active-bg: var(--queue-maroon-dark);
+  --bs-btn-active-border-color: var(--queue-maroon-dark);
 }
 
-.hero {
-  max-width: 700px;
-  margin: 0 auto;
+.feature-card,
+.queue-count,
+.call-next-panel,
+.ticket-card,
+.empty-state,
+.report-panel {
+  border: 1px solid #eadde1;
+  border-radius: 1rem;
+  background: var(--queue-paper);
+  box-shadow: 0 0.35rem 1.2rem rgb(76 21 40 / 5%);
+}
+
+.feature-card {
+  padding: 1.5rem;
+}
+
+.feature-card p,
+.empty-state p {
+  color: var(--queue-muted);
+}
+
+.feature-number {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--queue-maroon-dark);
+  background: #f8edcf;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.queue-count {
+  padding: 1rem;
+  text-align: center;
+}
+
+.queue-count-number {
+  color: var(--queue-maroon);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.call-next-panel {
+  padding: 1.25rem;
+  background: var(--queue-maroon-soft);
+}
+
+.queue-table {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--queue-paper);
+  box-shadow: 0 0.35rem 1.2rem rgb(76 21 40 / 5%);
+}
+
+.queue-table thead th {
+  color: var(--queue-maroon-dark);
+  background: #f2e6ea;
+}
+
+.ticket-card {
+  overflow: hidden;
+  border-top: 0.45rem solid var(--queue-gold);
+}
+
+#ticket-number {
+  color: var(--queue-maroon-dark);
+  letter-spacing: -0.06em;
+}
+
+.empty-state {
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.empty-state-icon {
+  display: inline-grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--queue-maroon-dark);
+  background: var(--queue-maroon-soft);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.report-panel {
+  overflow: hidden;
+}
+
+.report-panel h2 {
+  padding: 1.25rem 1.25rem 0;
+}
+
+.report-panel .table {
+  margin-bottom: 0;
+}
+
+.card,
+.form-control,
+.form-select {
+  border-color: #e2d6da;
+  border-radius: 0.75rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--queue-maroon);
+  box-shadow: 0 0 0 0.2rem rgb(112 36 58 / 15%);
 }
 
 .btn,
@@ -42,5 +238,9 @@
 
   #ticket-number {
     font-size: 5rem;
+  }
+
+  .hero-panel {
+    border-radius: 1rem;
   }
 }

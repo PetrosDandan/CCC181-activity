@@ -1,4 +1,4 @@
-# CampusQueue persistence test
+# QueueBites persistence test
 
 ## Restart test
 

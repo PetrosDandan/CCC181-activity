@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Queue reports · QueueBites{% endblock %}
+{% block content %}
+<header class="mb-4">
+  <span class="eyebrow">A QUICK LOOK BACK</span>
+  <h1 class="h3 mt-1">Queue reports</h1>
+  <p class="text-body-secondary mb-0">Daily activity and service insights from saved tickets.</p>
+</header>
+
+<section class="report-panel mb-4" aria-labelledby="daily-heading">
+  <h2 id="daily-heading" class="h5">Recent daily activity</h2>
+  {% if days %}
+  <div class="table-responsive mt-3">
+    <table class="table table-hover align-middle">
+      <caption class="visually-hidden">Tickets joined and final outcomes by day</caption>
+      <thead><tr><th scope="col">Day</th><th scope="col">Joined</th><th scope="col">Served</th><th scope="col">No-show</th><th scope="col">Left</th><th scope="col">Served rate</th></tr></thead>
+      <tbody>
+        {% for day in days %}
+        <tr>
+          <th scope="row">{{ day.day }}</th>
+          <td>{{ day.joined }}</td>
+          <td>{{ day.served }}</td>
+          <td>{{ day.no_show }}</td>
+          <td>{{ day.left_queue }}</td>
+          <td>{% if day.served_pct is not none %}{{ day.served_pct }}%{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="px-4 py-3 mb-0 text-body-secondary">No ticket activity yet. Daily totals will appear after the first ticket is created.</p>
+  {% endif %}
+</section>
+
+<section class="report-panel mb-4" aria-labelledby="service-heading">
+  <h2 id="service-heading" class="h5">Today by service</h2>
+  {% if services %}
+  <div class="table-responsive mt-3">
+    <table class="table table-hover align-middle">
+      <caption class="visually-hidden">Today's ticket counts, people leaving and average wait per service</caption>
+      <thead><tr><th scope="col">Service</th><th scope="col">Tickets</th><th scope="col">Left early</th><th scope="col">Average wait</th></tr></thead>
+      <tbody>
+        {% for service in services %}
+        <tr>
+          <th scope="row">{{ service.name }}</th>
+          <td>{{ service.tickets }}</td>
+          <td>{{ service.left_queue }}</td>
+          <td>{% if service.avg_wait %}{{ (service.avg_wait.total_seconds() / 60)|round(1) }} min{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="px-4 py-3 mb-0 text-body-secondary">No services have been added yet.</p>
+  {% endif %}
+</section>
+
+<section class="report-panel" aria-labelledby="left-heading">
+  <h2 id="left-heading" class="h5">Left before service · service and day</h2>
+  {% if left_by_service_day %}
+  <div class="table-responsive mt-3">
+    <table class="table table-hover align-middle">
+      <caption class="visually-hidden">Number of tickets that left before being served, per service and day</caption>
+      <thead><tr><th scope="col">Day</th><th scope="col">Service</th><th scope="col">Tickets</th></tr></thead>
+      <tbody>
+        {% for item in left_by_service_day %}
+        <tr><th scope="row">{{ item.day }}</th><td>{{ item.service }}</td><td>{{ item.left_queue }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="px-4 py-3 mb-0 text-body-secondary">No one has left before service yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

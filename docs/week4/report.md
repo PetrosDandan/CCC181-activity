@@ -1,8 +1,8 @@
-# CampusQueue Week 4 report
+# QueueBites Week 4 report
 
 ## Title details
 
-- **App:** CampusQueue
+- **App:** QueueBites (formerly CampusQueue)
 - **Setting:** Campus cafeteria
 - **Full name:** Dan Allen T. Petros
 - **Student ID:** 2022-2498
@@ -18,7 +18,7 @@ The interviewer reports conducting 10 genuine earlier interviews: nine students/
 
 ## ERD
 
-![CampusQueue ERD](erd.svg)
+![QueueBites ERD](erd.svg)
 
 One user has many tickets. One service has many tickets. Each ticket belongs to exactly one user and one service. See [docs/week4/schema.md](schema.md).
 

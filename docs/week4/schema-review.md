@@ -1,4 +1,4 @@
-# CampusQueue schema self-review
+# QueueBites schema self-review
 
 ## Review entries
 

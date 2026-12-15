@@ -1,8 +1,8 @@
-# CampusQueue: Campus Cafeteria Queue
+# QueueBites: Campus Cafeteria Queue
 
 ## Title details
 
-- **App:** CampusQueue
+- **App:** QueueBites (formerly CampusQueue)
 - **Setting:** Campus cafeteria
 - **Full name:** TBD
 - **Student ID:** TBD

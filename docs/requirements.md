@@ -1,4 +1,4 @@
-# CampusQueue requirements
+# QueueBites requirements
 
 **Setting:** Campus cafeteria, during breakfast, lunch, and coffee breaks
 
@@ -13,12 +13,12 @@
 | ID | Requirement | Priority | Stores data? | Status |
 | --- | --- | --- | --- | --- |
 | FR-01 | A student can join an active cafeteria service by entering their name and email. | Must | Yes | Built (Week 4) |
-| FR-02 | A student can see their ticket number, service, status, join time, and people ahead. | Must | Yes | Built (Week 4) |
-| FR-03 | A staff member can see waiting and called tickets, filter by service, and call the next waiting ticket. | Must | Yes | Built (Week 4) |
+| FR-02 | A student can see their ticket number, service, status, join time, and people ahead. | Must | Yes | Built (Week 6, window query) |
+| FR-03 | A staff member can see waiting and called tickets, filter by service, and call the next waiting ticket. | Must | Yes | Built (Week 6, joined query and row locking) |
 | FR-04 | A staff member can mark a called ticket as served or no-show. | Must | Yes | Built (Week 4) |
 | FR-05 | A student can leave a waiting ticket, which remains in the history. | Must | Yes | Built (Week 4) |
 | FR-06 ★ | A staff member can create, rename, deactivate, reactivate, and delete cafeteria services; a service with tickets cannot be deleted. | Must | Yes | Built (Week 4) |
-| FR-07 | A staff member can see how many people left before service, per service and day. | Should | Yes | Later |
+| FR-07 | A staff member can see how many people left before service, per service and day. | Should | Yes | Built (Week 6 reports) |
 | FR-08 ★ | A student eligible for the cafeteria priority lane can mark an individual visit as priority, which is served before regular tickets. | Should | Yes | Built (Week 4) |
 | FR-09 ★ | A student can select Takeaway or Eat here for each cafeteria ticket. | Must | Yes | Built (Week 4) |
 | FR-10 ★ | A student can add an optional dietary note of up to 120 characters to a ticket. | Should | Yes | Built (Week 4) |
@@ -26,6 +26,7 @@
 | FR-12 | A staff member can permanently delete a mistakenly created ticket after confirming the action. | Must | Yes | Built (Week 4) |
 | FR-13 | A student can receive a notification when their ticket is close to being called. | Should | Yes | Later |
 | FR-14 | A student can see an estimated wait time for their service. | Should | No | Later |
+| FR-15 | A mobile or web client can list services and create, read, update, and delete tickets using a versioned JSON API. | Must | Yes | Built (Week 6, `/api/v1`) |
 
 ## Non-functional requirements
 
@@ -36,12 +37,14 @@
 | NFR-03 | Ticket position is computed from stored queue data and is not saved as a stale position value. | Data integrity | Must |
 | NFR-04 | Every input is validated in the browser, in Flask, and by database constraints where applicable. | Reliability | Must |
 | NFR-05 | No database password, `.env` file, or production secret key is tracked in Git. | Security | Must |
+| NFR-06 | Concurrent calls for the same service must not assign one waiting ticket to two staff actions. | Reliability | Must |
+| NFR-07 | API errors use one predictable JSON object with an HTTP status that matches the failure. | Interoperability | Must |
 
 ## MVP and scope
 
-**MVP:** FR-01 through FR-06, FR-09, FR-11, and NFR-01 through NFR-05. Together these requirements let a student join and follow a real cafeteria line, let staff serve it, and keep ticket data reliable across restarts.
+**MVP:** FR-01 through FR-07, FR-09, FR-11, FR-15, and NFR-01 through NFR-07. Together these requirements let students join and follow a real cafeteria line, let staff work it, expose it to a mobile client, and keep ticket data reliable across restarts.
 
-**Out of scope:** Staff sign-in and authorization are deferred to Week 11; this week's staff routes are intentionally open. Historical daily reports (FR-07) are deferred until the reporting/query work later in the course. Priority-lane eligibility is not verified by this prototype.
+**Out of scope:** Staff sign-in and authorization are deferred to Week 11; staff routes and the course API are intentionally open. Priority-lane eligibility is not verified by this prototype.
 
 ## Requirement check with a person from the setting
 

@@ -1,0 +1,230 @@
+{
+  "info": {
+    "_postman_id": "bc79e16c-7c2d-4ed1-b83d-b02f6628ec30",
+    "name": "QueueBites API v1",
+    "description": "Week 6 success and error checks. Run the requests in order against a seeded local app. Do not use real customer data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000/api/v1" },
+    { "key": "seededServiceId", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "ticketId", "value": "" },
+    { "key": "priorityTicketId", "value": "" },
+    { "key": "managedServiceId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "List active services",
+          "request": { "method": "GET", "url": "{{baseUrl}}/services" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('returns active services', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty; });",
+            "const services = pm.response.json(); if (services.length) pm.collectionVariables.set('seededServiceId', services[0].id);"
+          ] } }]
+        },
+        {
+          "name": "Read seeded service",
+          "request": { "method": "GET", "url": "{{baseUrl}}/services/{{seededServiceId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('reads selected service', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('seededServiceId'))); });"
+          ] } }]
+        },
+        {
+          "name": "Create isolated queue service",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"API queue {{$guid}}\",\"avg_minutes\":7}" },
+            "url": "{{baseUrl}}/services"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('creates service and returns Location', function () { pm.response.to.have.status(201); pm.expect(pm.response.headers.get('Location')).to.include('/api/v1/services/'); });",
+            "pm.collectionVariables.set('serviceId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Update queue service",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"avg_minutes\":9,\"active\":true}" },
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('updates service estimate', function () { pm.response.to.have.status(200); const data = pm.response.json(); pm.expect(data.avg_minutes).to.eql(9); pm.expect(data.active).to.eql(true); });"
+          ] } }]
+        },
+        {
+          "name": "Create empty service",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"API empty {{$guid}}\",\"avg_minutes\":4}" },
+            "url": "{{baseUrl}}/services"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('creates a second service for delete check', function () { pm.response.to.have.status(201); });",
+            "pm.collectionVariables.set('managedServiceId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Deactivate empty service",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"active\":false}" },
+            "url": "{{baseUrl}}/services/{{managedServiceId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('deactivates service', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().active).to.eql(false); });"
+          ] } }]
+        },
+        {
+          "name": "Delete empty service",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/services/{{managedServiceId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('deletes service with no history', function () { pm.response.to.have.status(204); });"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Create regular ticket",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Regular demo\",\"email\":\"regular-{{$guid}}@example.test\",\"service_id\":{{serviceId}},\"pickup\":\"Takeaway\"}" },
+            "url": "{{baseUrl}}/tickets"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('creates ticket without exposing email', function () { pm.response.to.have.status(201); pm.expect(pm.response.json()).not.to.have.property('email'); });",
+            "pm.collectionVariables.set('ticketId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Create priority ticket",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Priority demo\",\"email\":\"priority-{{$guid}}@example.test\",\"service_id\":{{serviceId}},\"priority\":true,\"pickup\":\"Eat here\"}" },
+            "url": "{{baseUrl}}/tickets"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('creates priority ticket', function () { pm.response.to.have.status(201); pm.expect(pm.response.json().priority).to.eql(true); });",
+            "pm.collectionVariables.set('priorityTicketId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Read ticket",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tickets/{{ticketId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('reads ticket and live position', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('position'); });"
+          ] } }]
+        },
+        {
+          "name": "List waiting tickets",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tickets?status=waiting&service_id={{serviceId}}&limit=20&offset=0" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('lists and paginates waiting tickets', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().total).to.be.at.least(2); pm.expect(pm.response.json().items[0].priority).to.eql(true); });"
+          ] } }]
+        },
+        {
+          "name": "Reject invalid ticket",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"\",\"email\":\"bad\",\"service_id\":-1}" },
+            "url": "{{baseUrl}}/tickets"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('returns consistent field errors', function () { pm.response.to.have.status(422); const error = pm.response.json(); pm.expect(error.status).to.eql(422); pm.expect(error).to.have.property('errors'); });"
+          ] } }]
+        },
+        {
+          "name": "Reject unknown ticket",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tickets/999999999" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('returns JSON not found', function () { pm.response.to.have.status(404); pm.expect(pm.response.json().status).to.eql(404); });"
+          ] } }]
+        },
+        {
+          "name": "Reject unknown status filter",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tickets?status=not-a-status" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('returns a consistent query error', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().title).to.be.a('string'); });"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Queue actions",
+      "item": [
+        {
+          "name": "Call next (priority first)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/services/{{serviceId}}/call-next" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('calls the priority ticket first', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('priorityTicketId'))); });"
+          ] } }]
+        },
+        {
+          "name": "Call next (regular ticket)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/services/{{serviceId}}/call-next" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('calls the next distinct ticket', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('ticketId'))); });"
+          ] } }]
+        },
+        {
+          "name": "Serve called priority ticket",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"served\"}" },
+            "url": "{{baseUrl}}/tickets/{{priorityTicketId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('allows called to served', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('served'); });"
+          ] } }]
+        },
+        {
+          "name": "Reject invalid status transition",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"waiting\"}" },
+            "url": "{{baseUrl}}/tickets/{{priorityTicketId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('rejects served to waiting', function () { pm.response.to.have.status(409); pm.expect(pm.response.json().status).to.eql(409); });"
+          ] } }]
+        },
+        {
+          "name": "Delete ticket",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/tickets/{{ticketId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('deletes a ticket', function () { pm.response.to.have.status(204); });"
+          ] } }]
+        },
+        {
+          "name": "Reject call on empty queue",
+          "request": { "method": "POST", "url": "{{baseUrl}}/services/{{serviceId}}/call-next" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('returns conflict when nobody waits', function () { pm.response.to.have.status(409); pm.expect(pm.response.json().status).to.eql(409); });"
+          ] } }]
+        },
+        {
+          "name": "Protect service with ticket history",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/services/{{serviceId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('protects service history', function () { pm.response.to.have.status(409); pm.expect(pm.response.json().title).to.be.a('string'); });"
+          ] } }]
+        }
+      ]
+    }
+  ]
+}

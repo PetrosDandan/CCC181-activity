@@ -1,8 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Staff dashboard · CampusQueue{% endblock %}
+{% block title %}Staff dashboard · QueueBites{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-  <h1 class="h3 mb-0">Cafeteria queue</h1>
+  <div>
+    <span class="eyebrow">STAFF SPACE</span>
+    <h1 class="h3 mb-0 mt-1">Cafeteria queue</h1>
+  </div>
   <form method="get" action="{{ url_for('staff_dashboard') }}" class="d-flex align-items-center gap-2">
     <label for="service_id" class="form-label mb-0">Service</label>
     <select id="service_id" name="service_id" class="form-select" onchange="this.form.submit()">
@@ -14,27 +17,36 @@
   </form>
 </div>
 
-<div class="row g-3 mb-4" aria-label="Waiting counts">
+<section class="row g-3 mb-4" aria-label="Waiting counts">
   {% for service in services %}
   <div class="col-12 col-sm-4">
-    <div class="card text-center">
-      <div class="card-body"><strong>{{ counts[service.id] }}</strong> waiting<br><span class="small">{{ service.name }}</span></div>
-    </div>
+    <div class="queue-count h-100">
+      <div class="queue-count-number">{{ counts[service.id] }}</div>
+      <div class="fw-semibold">{{ service.name }}</div>
+      <div class="small text-body-secondary">waiting</div>
+    </section>
   </div>
   {% endfor %}
 </div>
 
-{% if next_ticket %}
-<form method="post" action="{{ url_for('staff_action', ticket_id=next_ticket.id, action='call') }}"
-      class="mb-3">
-  {% if selected %}<input type="hidden" name="service_id" value="{{ selected }}">{% endif %}
-  <button type="submit" class="btn btn-primary">Call next — ticket #{{ next_ticket.id }}</button>
-</form>
-{% endif %}
+<section class="call-next-panel mb-4" aria-labelledby="call-next-heading">
+  <div>
+    <span class="eyebrow">READY WHEN YOU ARE</span>
+    <h2 id="call-next-heading" class="h5 mt-1 mb-0">Call the next ticket</h2>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% for service in services if service.active and (not selected or selected == service.id) %}
+    <form method="post" action="{{ url_for('staff_call_next') }}">
+      <input type="hidden" name="service_id" value="{{ service.id }}">
+      <button type="submit" class="btn btn-primary">Call next · {{ service.name }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
 
 {% if queue %}
 <div class="table-responsive">
-  <table class="table table-striped align-middle">
+  <table class="table align-middle queue-table">
     <caption>Waiting and called cafeteria tickets</caption>
     <thead>
       <tr>
@@ -51,20 +63,21 @@
       {% for ticket in queue %}
       <tr>
         <td><strong>#{{ ticket.id }}</strong></td>
-        <td>{{ ticket.user.name }}</td>
-        <td>{{ ticket.service.name }}</td>
+        <td>{{ ticket.person }}</td>
+        <td>{{ ticket.service }}</td>
         <td>{{ ticket.created_at|local }}</td>
         <td>{% if ticket.priority %}<span class="badge text-bg-success">Priority</span>{% else %}Regular{% endif %}</td>
-        <td>{{ ticket.status|title }}</td>
+        <td>
+          <span class="badge rounded-pill text-bg-{% if ticket.status == 'called' %}primary{% else %}warning{% endif %}">
+            {{ ticket.status|title }}
+          </span>
+          {% if ticket.waiting_long and ticket.status == 'waiting' %}
+            <span class="badge rounded-pill text-bg-danger">Long wait</span>
+          {% endif %}
+        </td>
         <td>
           <div class="d-flex flex-wrap gap-2">
-            {% if ticket.status == 'waiting' %}
-            <form method="post" action="{{ url_for('staff_action', ticket_id=ticket.id, action='call') }}">
-              {% if selected %}<input type="hidden" name="service_id" value="{{ selected }}">{% endif %}
-              <button type="submit" class="btn btn-sm btn-outline-primary"
-                      aria-label="Call ticket {{ ticket.id }}">Call</button>
-            </form>
-            {% else %}
+            {% if ticket.status == 'called' %}
             <form method="post" action="{{ url_for('staff_action', ticket_id=ticket.id, action='serve') }}">
               {% if selected %}<input type="hidden" name="service_id" value="{{ selected }}">{% endif %}
               <button type="submit" class="btn btn-sm btn-success"
@@ -90,6 +103,10 @@
   </table>
 </div>
 {% else %}
-<div class="alert alert-success" role="status">No one is waiting in this queue.</div>
+<div class="empty-state" role="status">
+  <span class="empty-state-icon" aria-hidden="true">✓</span>
+  <h2 class="h5 mt-3">All caught up</h2>
+  <p class="mb-0">No tickets are waiting or called in this queue.</p>
+</div>
 {% endif %}
 {% endblock %}
