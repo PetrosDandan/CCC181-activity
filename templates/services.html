@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Manage services · CampusQueue{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Manage cafeteria services</h1>
+
+<section class="card mb-4" aria-labelledby="create-service-heading">
+  <div class="card-body">
+    <h2 id="create-service-heading" class="h5">Add a service</h2>
+    <form method="post" action="{{ url_for('service_create') }}" class="row g-3 align-items-end">
+      <div class="col-12 col-md-6">
+        <label for="new-name" class="form-label">Service name</label>
+        <input id="new-name" name="name" class="form-control" maxlength="60" required>
+      </div>
+      <div class="col-8 col-md-3">
+        <label for="new-minutes" class="form-label">Average minutes</label>
+        <input id="new-minutes" name="avg_minutes" type="number" min="1" required class="form-control">
+      </div>
+      <div class="col-4 col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Add service</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if services %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <caption>All services and their ticket counts</caption>
+    <thead>
+      <tr>
+        <th scope="col">Service</th>
+        <th scope="col">Average minutes</th>
+        <th scope="col">Tickets</th>
+        <th scope="col">Update service</th>
+        <th scope="col">Delete</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for service in services %}
+      <tr>
+        <td>{{ service.name }} <span class="badge text-bg-{% if service.active %}success{% else %}secondary{% endif %}">{{ "Active" if service.active else "Off" }}</span></td>
+        <td>{{ service.avg_minutes }}</td>
+        <td>{{ counts[service.id] }}</td>
+        <td>
+          <form method="post" action="{{ url_for('service_edit', service_id=service.id) }}" class="d-flex flex-wrap gap-2">
+            <label class="visually-hidden" for="service-name-{{ service.id }}">Service name</label>
+            <input id="service-name-{{ service.id }}" name="name" value="{{ service.name }}"
+                   maxlength="60" required class="form-control form-control-sm" style="max-width: 13rem">
+            <label class="visually-hidden" for="service-minutes-{{ service.id }}">Average minutes</label>
+            <input id="service-minutes-{{ service.id }}" name="avg_minutes" type="number"
+                   value="{{ service.avg_minutes }}" min="1" required class="form-control form-control-sm"
+                   style="max-width: 7rem">
+            <div class="form-check align-self-center">
+              <input id="service-active-{{ service.id }}" name="active" type="checkbox"
+                     class="form-check-input" {% if service.active %}checked{% endif %}>
+              <label class="form-check-label" for="service-active-{{ service.id }}">Active</label>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('service_delete', service_id=service.id) }}"
+                data-confirm="Delete {{ service.name }}? This cannot be undone.">
+            <button type="submit" class="btn btn-sm btn-outline-danger"
+                    {% if counts[service.id] %}disabled title="Service has tickets"{% endif %}>Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>No services have been created yet.</p>
+{% endif %}
+{% endblock %}
