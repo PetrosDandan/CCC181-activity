@@ -8,7 +8,7 @@
 - **Student ID:** 2022-2498
 - **Section:** CS3A
 - **Date:** 2026-12-16
-- **Pull request:** [Create and link the PR before submission]
+- **Pull request:** [#2](https://github.com/PetrosDandan/CCC181-activity/pull/2)
 
 ## Requirements
 
