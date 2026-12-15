@@ -9,7 +9,7 @@
 - **Section:** CS3A
 - **Initial presentation:** December 2, 2026
 - **Final demonstration:** December 16, 2026
-- **Pull request:** To be added after the Week 6 branch is reviewed and merged.
+- **Pull request:** [#3](https://github.com/PetrosDandan/CCC181-activity/pull/3)
 
 QueueBites is a student-built cafeteria queue prototype for CCC181.
 
