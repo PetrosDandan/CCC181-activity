@@ -12,7 +12,7 @@
 ## Final demonstration — web app, API, and Flutter
 
 1. Repeat the join and staff call-next flow.
-2. Run the Flutter client against `/api/v1`; show service selection, ticket details, and updated status/position.
+2. Run the Flutter client from `mobile/queuebites` against `/api/v1`; show cafeteria service selection, ticket creation, persisted ticket recovery after restarting the app, and refreshed status/position after staff calls the ticket.
 3. Explain API versioning, field validation, HTTP status codes, the ticket lifecycle, the priority ordering, and `FOR UPDATE SKIP LOCKED`.
 4. Point out that authentication is intentionally deferred and the demo API must not be used with real personal data.
 

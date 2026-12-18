@@ -27,6 +27,10 @@ Prerequisites: Python 3.11+ and Docker Desktop/Engine with Compose.
 
 Open `http://127.0.0.1:5000`. API routes are under `/api/v1`; see [docs/api.md](docs/api.md).
 
+## Flutter app
+
+The mobile client is in [`mobile/queuebites`](mobile/queuebites); see the [mobile setup guide](docs/mobile.md) for emulator, iOS simulator, and physical-device API addresses.
+
 ## Run tests
 
 Tests require a separate, disposable PostgreSQL database. Do not point `TEST_DATABASE_URL` at your normal development or production database.
